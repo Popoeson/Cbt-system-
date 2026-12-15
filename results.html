@@ -71,6 +71,11 @@
       color: var(--text-color);
       border: 1px solid #ccc;
       border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
     }
 
     table {
@@ -106,21 +111,25 @@
   </div>
 
   <h1>CBT Exam Results</h1>
-  <input type="text" id="search" placeholder="Search by name, matric, or course..." />
-  <table id="resultsTable">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Matric Number</th>
-        <th>Department</th>
-        <th>Course</th>
-        <th>CA</th>
-        <th>Exam</th>
-        <th>Total</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
+  <input type="text" id="search" placeholder="Search by name, email, or course..." />
+
+  <div class="table-wrap">
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Course</th>
+          <th>CA</th>
+          <th>Exam</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
   <button class="download-btn" onclick="downloadCSV()">📥 Download CSV</button>
 
   <script>
@@ -156,28 +165,25 @@
       data.forEach(result => {
         const row = document.createElement("tr");
         row.innerHTML = `
-          <td>${result.name}</td>
-          <td>${result.matric}</td>
-          <td>${result.department}</td>
-          <td>${result.courseCode}</td>
-          <td>${result.caScore}</td>
-          <td>${result.score}</td>
-          <td>${result.totalScore}</td>
+          <td>${result.name ?? ""}</td>
+          <td>${result.email ?? ""}</td>
+          <td>${result.department ?? ""}</td>
+          <td>${result.courseCode ?? ""}</td>
+          <td>${result.caScore ?? 0}</td>
+          <td>${result.score ?? 0}</td>
+          <td>${result.totalScore ?? 0}</td>
         `;
         tbody.appendChild(row);
       });
-
-      // Search filter
-      const searchInput = document.getElementById("search");
-      searchInput.addEventListener("input", () => {
-        const searchValue = searchInput.value.toLowerCase();
-        const rows = tbody.querySelectorAll("tr");
-        rows.forEach(row => {
-          const text = row.innerText.toLowerCase();
-          row.style.display = text.includes(searchValue) ? "" : "none";
-        });
-      });
     }
+
+    // Search filter (attached once, outside populateTable)
+    document.getElementById("search").addEventListener("input", (e) => {
+      const searchValue = e.target.value.toLowerCase();
+      document.querySelectorAll("#resultsTable tbody tr").forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(searchValue) ? "" : "none";
+      });
+    });
 
     function downloadCSV() {
       const link = document.createElement("a");
