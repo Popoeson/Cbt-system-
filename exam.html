@@ -151,7 +151,7 @@
     <img id="student-passport" src="" alt="Passport" />
     <div class="info-text">
       <p><strong>Name:</strong> <span id="student-name"></span></p>
-      <p><strong>Matric No:</strong> <span id="student-matric"></span></p>
+      <p><strong>Email:</strong> <span id="student-email"></span></p>
       <p><strong>Department:</strong> <span id="student-department"></span></p>
     </div>
   </div>
@@ -169,6 +169,7 @@
 <div id="loading-overlay">⏳ Submitting your exam... Please wait. Your submission may be queued.</div>
 
 <script>
+  // ---------- Theme ----------
   function toggleTheme() {
     document.body.classList.toggle("dark");
     localStorage.setItem("cbtTheme", document.body.classList.contains("dark") ? "dark" : "light");
@@ -179,74 +180,33 @@
     if (savedTheme === "dark") document.body.classList.add("dark");
   });
 
+  // ---------- Load user and exam info ----------
+  const selectedExam = JSON.parse(localStorage.getItem("selectedExam") || "null");
+  const courseCode = selectedExam?.courseCode;
 
-  const student = JSON.parse(localStorage.getItem("student"));
-const publicUser = JSON.parse(localStorage.getItem("publicUser"));
-const selectedExam = JSON.parse(localStorage.getItem("selectedExam"));
-const courseCode = selectedExam?.courseCode;
-  
-if ((!student && !publicUser) || !selectedExam || !courseCode) {
-  alert("Missing user or exam info. Redirecting...");
-  window.location.href = "exam-courses.html"; // or the correct redirect page
-}
-let user = null;
-const studentData = localStorage.getItem("student");
-const publicUserData = localStorage.getItem("publicUser");
+  const user =
+    JSON.parse(localStorage.getItem("student") || "null") ||
+    JSON.parse(localStorage.getItem("publicUser") || "null");
 
-if (studentData) {
-  user = JSON.parse(studentData);
-} else if (publicUserData) {
-  user = JSON.parse(publicUserData);
-}
+  if (!user) {
+    alert("No user logged in");
+    window.location.href = "student-login.html";
+    throw new Error("Redirecting: no user");
+  }
 
-if (!user) {
-  alert("No user logged in");
-  window.location.href = "student-login.html"; // or appropriate login page
-}
+  if (!selectedExam || !courseCode) {
+    alert("Missing exam info. Redirecting...");
+    window.location.href = "exam-courses.html";
+    throw new Error("Redirecting: no exam");
+  }
 
-// Now safely reference DOM elements
-const nameEl = document.getElementById("student-name");
-const matricEl = document.getElementById("student-matric");
-const deptEl = document.getElementById("student-department");
+  // ---------- Fill header ----------
+  document.getElementById("student-name").textContent = user.fullName || user.name || "N/A";
+  document.getElementById("student-email").textContent = user.email || "---";
+  document.getElementById("student-department").textContent = user.department || "---";
+  document.getElementById("student-passport").src = user.passport || "";
 
-if (nameEl) nameEl.textContent = user.fullName || user.name || "N/A";
-if (matricEl) matricEl.textContent = user.matricNumber || "---";
-if (deptEl) deptEl.textContent = user.department || "---";
-// using /const user = student || publicUser;
-  //
-// using / const nameEl = document.getElementById("student-name");
-//using // const matricEl = document.getElementById("student-matric");
-//using // const deptEl = document.getElementById("student-department");
-
-//using// if (nameEl) nameEl.textContent = user.fullName || user.name || "N/A";
-// using/ if (matricEl) matricEl.textContent = user.matricNumber || "---";
-//using// if (deptEl) deptEl.textContent = user.department || "---";
-  
-// Safely fill in the student/public user info
-//document.getElementById("student-name").textContent = user.fullName || user.name || "N/A";
-//document.getElementById("matric-number").textContent = user.matricNumber || "---";
-//document.getElementById("department").textContent = user.department || "---";
-  //const student = JSON.parse(localStorage.getItem("student"));
-//const publicUser = JSON.parse(localStorage.getItem("publicUser"));
-//const selectedExam = JSON.parse(localStorage.getItem("selectedExam"));
-//const courseCode = selectedExam?.courseCode;
-
-//if ((!student && !publicUser) || !selectedExam || !courseCode) {
-//  alert("Missing user info or exam selection. Please return to the exam list.");
-//  window.location.href = "exam-courses.html";
-//}
-
-//const user = student || publicUser;
- // if (!student || !courseCode) {
-  //  alert("Missing student or course data. Redirecting...");
- //   window.location.href = "exam-courses.html";
- // }
-
-  document.getElementById("student-name").textContent = student.name;
-  document.getElementById("student-matric").textContent = student.matric;
-  document.getElementById("student-department").textContent = student.department;
-  document.getElementById("student-passport").src = student.passport;
-
+  // ---------- Exam state ----------
   let questions = [];
   let answers = {};
   let currentIndex = 0;
@@ -310,7 +270,7 @@ if (deptEl) deptEl.textContent = user.department || "---";
         <div class="options">
           ${Object.entries(q.options).map(([key, val]) => `
             <label>
-              <input type="radio" name="option" value="${key}" 
+              <input type="radio" name="option" value="${key}"
               ${answers[q._id] === key ? "checked" : ""}> ${key}. ${val}
             </label>
           `).join("")}
@@ -341,9 +301,9 @@ if (deptEl) deptEl.textContent = user.department || "---";
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        matric: student.matric,
-        name: student.name,
-        department: student.department,
+        email: user.email,
+        name: user.fullName || user.name,
+        department: user.department || "Public",
         courseCode,
         answers
       })
@@ -355,13 +315,7 @@ if (deptEl) deptEl.textContent = user.department || "---";
       if (data.message?.toLowerCase().includes("already")) {
         alert(data.message);
       } else if (data.message?.toLowerCase().includes("success")) {
-        const ca = data.caScore ?? "N/A";
-        const exam = data.score ?? "N/A";
-        const total = data.totalScore ?? (ca !== "N/A" && exam !== "N/A" ? ca + exam : "N/A");
-
-       // alert(`✅ ${data.message}\n\n📚 CA Score: ${ca}\n📝 Exam Score: ${exam}\n🧮 Total Score: ${total}`);
-
-      alert(`✅ ${data.message}`);
+        alert(`✅ ${data.message}`);
       } else {
         alert(data.message || "Submitted.");
       }
@@ -378,6 +332,7 @@ if (deptEl) deptEl.textContent = user.department || "---";
     });
   }
 
+  // ---------- Navigation ----------
   document.getElementById("next-btn").addEventListener("click", () => {
     collectAnswer();
     if (currentIndex < questions.length - 1) {
@@ -405,10 +360,12 @@ if (deptEl) deptEl.textContent = user.department || "---";
     submitExam();
   });
 
+  // Auto-submit when the student leaves the tab
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) submitExam();
   });
 
+  // ---------- Session check ----------
   function checkSessionStatus() {
     fetch("https://testpro-lpeo.onrender.com/api/schedule/session/status")
       .then(res => res.json())
