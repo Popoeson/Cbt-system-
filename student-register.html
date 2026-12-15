@@ -127,7 +127,6 @@
 
     <input type="text" id="token" name="token" readonly placeholder="Token" />
     <input type="text" id="name" placeholder="Full Name" required />
-    <input type="text" id="matric" placeholder="Matric Number" required autocapitalize="off" />
 
     <select id="level" required>
       <option value="">Select Level</option>
@@ -189,7 +188,6 @@
     e.preventDefault();
 
     const name = document.getElementById("name").value.trim();
-    const matric = document.getElementById("matric").value.trim();
     const level = document.getElementById("level").value;
     const email = document.getElementById("email").value.trim();
     const phone = document.getElementById("phone").value.trim();
@@ -224,7 +222,6 @@
       // 2️⃣ Send registration data (using the Cloudinary URL)
       const studentData = {
         name,
-        matric,
         level,
         email,
         phone,
