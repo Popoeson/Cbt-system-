@@ -71,6 +71,7 @@
       border: none;
       border-radius: 5px;
       font-size: 15px;
+      box-sizing: border-box;
     }
 
     input::placeholder {
@@ -136,6 +137,14 @@
       <option value="HND2">HND2</option>
     </select>
 
+    <select id="department" required>
+      <option value="">Select Department</option>
+      <option value="Computer Science">Computer Science</option>
+      <option value="Accountancy">Accountancy</option>
+      <option value="Business Administration">Business Administration</option>
+      <!-- add your other departments -->
+    </select>
+
     <input type="email" id="email" placeholder="Email Address" required autocapitalize="off" />
     <input type="tel" id="phone" placeholder="Phone Number" required />
 
@@ -144,17 +153,14 @@
     <span class="toggle-password" onclick="togglePassword(this)">Show</span>
 
     <label>
-      Passport 
-      <input type="file" id="passport" accept="image/*" placeholder="Passport" required />
+      Passport
+      <input type="file" id="passport" accept="image/*" required />
     </label>
 
-<!--    <div>
-      Registration is closed for now. Contact your admin.
-    </div>-->
-
-  <button type="submit" id="registerBtn">Register</button>
+    <button type="submit" id="registerBtn">Register</button>
     <div class="spinner" id="spinner" style="display:none;">⏳ Registering, please wait...</div>
   </form>
+
 <script>
   const CLOUDINARY_UPLOAD_URL = "https://api.cloudinary.com/v1_1/IctCenter/image/upload";
   const CLOUDINARY_UPLOAD_PRESET = "cbt-passport";
@@ -189,6 +195,7 @@
 
     const name = document.getElementById("name").value.trim();
     const level = document.getElementById("level").value;
+    const department = document.getElementById("department").value;
     const email = document.getElementById("email").value.trim();
     const phone = document.getElementById("phone").value.trim();
     const password = document.getElementById("password").value;
@@ -198,6 +205,7 @@
 
     if (!passport) return alert("Please upload a passport photo.");
     if (!level) return alert("Please select your level.");
+    if (!department) return alert("Please select your department.");
     if (password !== confirmPassword) return alert("Passwords do not match.");
 
     const registerBtn = document.getElementById("registerBtn");
@@ -206,7 +214,7 @@
     spinner.style.display = "block";
 
     try {
-      // 1️⃣ Upload image to Cloudinary
+      // 1. Upload image to Cloudinary
       const cloudForm = new FormData();
       cloudForm.append("file", passport);
       cloudForm.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
@@ -219,9 +227,10 @@
       const uploadData = await uploadRes.json();
       if (!uploadData.secure_url) throw new Error("Cloudinary upload failed");
 
-      // 2️⃣ Send registration data (using the Cloudinary URL)
+      // 2. Send registration data (using the Cloudinary URL)
       const studentData = {
         name,
+        department,
         level,
         email,
         phone,
@@ -252,6 +261,6 @@
       spinner.style.display = "none";
     }
   });
-                                                                                           </script>
+</script>
 </body>
-  </html>
+</html>
