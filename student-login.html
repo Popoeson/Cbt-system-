@@ -183,8 +183,8 @@
     <div class="spinner" id="spinner"></div>
 
     <div class="form-group">
-      <label for="matric">Matric Number</label>
-      <input type="text" id="matric" name="matric" required />
+      <label for="email">Email Address</label>
+      <input type="text" id="email" name="email" required />
     </div>
 
     <div class="form-group password-container">
@@ -224,7 +224,7 @@
     document.getElementById("loginForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
-      const matric = document.getElementById("matric");
+      const email = document.getElementById("email");
       const password = document.getElementById("password");
       const spinner = document.getElementById("spinner");
       const submitBtn = document.getElementById("submitBtn");
@@ -247,7 +247,7 @@
         if (response.ok) {
           const studentData = {
             name: data.student.name,
-            matric: data.student.matric,
+            email: data.student.email,
             passport: data.student.passport,
             department: data.student.department,
             level: data.student.level   
